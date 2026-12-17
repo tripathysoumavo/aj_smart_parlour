@@ -1,0 +1,2 @@
+import {NextResponse} from 'next/server';import {requireStaff} from '@/lib/staff';
+export async function GET(){const auth=await requireStaff('owner');if('error'in auth)return NextResponse.json({error:auth.error},{status:auth.error==='UNAUTHENTICATED'?401:403});const {data,error}=await auth.supabase.rpc('staff_member_directory');if(error)return NextResponse.json({error:'Unable to load directory'},{status:500});return NextResponse.json({members:data||[]},{headers:{'Cache-Control':'private, no-store'}})}
