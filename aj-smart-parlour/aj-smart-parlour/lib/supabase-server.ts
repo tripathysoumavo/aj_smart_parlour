@@ -16,7 +16,7 @@ export async function supabaseServer() {
           try {
             values.forEach(({ name, value, options }) =>
               store.set(name, value, options)
-            );
+            )
           } catch {
             // The cookies can be ignored if set from a Server Component when middleware refreshes sessions.
           }
