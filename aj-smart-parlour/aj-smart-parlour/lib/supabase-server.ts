@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 
 export async function supabaseServer() {
   const store = await cookies();
@@ -12,11 +12,11 @@ export async function supabaseServer() {
         getAll() {
           return store.getAll();
         },
-        setAll(values) {
+        setAll(values: { name: string; value: string; options: CookieOptions }[]) {
           try {
             values.forEach(({ name, value, options }) =>
               store.set(name, value, options)
-            )
+            );
           } catch {
             // The cookies can be ignored if set from a Server Component when middleware refreshes sessions.
           }
