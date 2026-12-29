@@ -7,17 +7,39 @@ export default function Access() {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-
-  // Auto-open saved membership card if this phone already logged in
+  const [checkingSaved, setCheckingSaved] = useState(true);
+  
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('aj_member_url');
-      if (saved && saved.startsWith(location.origin + '/member/')) {
-        location.href = saved;
+    let cancelled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    async function openSaved() {
+      try {
+        const saved = localStorage.getItem('aj_member_url');
+        const prefix = location.origin + '/member/';
+        const token = saved?.startsWith(prefix) ? saved.slice(prefix.length) : '';
+        if (token && !token.includes('/')) {
+          const response = await fetch('/api/member/' + encodeURIComponent(token), { cache: 'no-store', signal: controller.signal });
+          if (response.ok && !cancelled && saved) {
+            location.replace(saved);
+            return;
+          }
+        }
+      } catch {
+        // Show the sign-in form if the link cannot be checked.
+      } finally {
+        clearTimeout(timeout);
       }
-    } catch {}
+      if (!cancelled) setCheckingSaved(false);
+    }
+    void openSaved();
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
-
+  if (checkingSaved) return 'Checking saved membership...';
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
