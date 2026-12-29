@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
     const { data: member, error } = await db
       .from('members')
-      .select('id, pin_hash')
+      .select('id, pin_hash, access_token')
       .eq('mobile_number', mobile)
       .maybeSingle();
 
@@ -44,13 +44,19 @@ export async function POST(req: Request) {
       );
     }
 
-    const token = newSecret();
-    const { error: updateError } = await db
-      .from('members')
-      .update({ access_token_hash: hashSecret(token) })
-      .eq('id', member.id);
+    let token = member.access_token;
+    if (!token) {
+      token = newSecret();
+      const { error: updateError } = await db
+        .from('members')
+        .update({
+          access_token: token,
+          access_token_hash: hashSecret(token),
+        })
+        .eq('id', member.id);
 
-    if (updateError) throw updateError;
+      if (updateError) throw updateError;
+    }
 
     const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
     return NextResponse.json({ url: `${origin}/member/${token}` });
