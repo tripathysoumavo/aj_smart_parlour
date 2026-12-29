@@ -47,12 +47,14 @@ export async function POST(req: Request) {
       }
       throw error;
     }
-
-    // Save the hashed 4-digit PIN on the new member row
+// Save the hashed 4-digit PIN and permanent access token on the new member row
     const { error: pinError } = await db
       .from('members')
-      .update({ pin_hash: hashPin(pin, mobile) })
-     .eq('mobile_number', mobile);
+      .update({
+        pin_hash: hashPin(pin, mobile),
+        access_token: token,
+      })
+      .eq('mobile_number', mobile);
 
     if (pinError) throw pinError;
 
