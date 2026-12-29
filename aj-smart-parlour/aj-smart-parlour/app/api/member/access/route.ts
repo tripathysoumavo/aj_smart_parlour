@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     const { data: member, error } = await db
       .from('members')
       .select('id, pin_hash')
-      .eq('mobile', mobile)
+      .eq('mobile_number', mobile)
       .maybeSingle();
 
     if (error) throw error;
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const token = newSecret();
     const { error: updateError } = await db
       .from('members')
-      .update({ token_hash: hashSecret(token) })
+      .update({ access_token_hash: hashSecret(token) })
       .eq('id', member.id);
 
     if (updateError) throw updateError;
