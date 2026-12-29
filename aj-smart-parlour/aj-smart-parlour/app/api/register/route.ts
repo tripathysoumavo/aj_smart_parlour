@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     const { error: pinError } = await db
       .from('members')
       .update({ pin_hash: hashPin(pin, mobile) })
-      .eq('mobile', mobile);
+     .eq('mobile_number', mobile);
 
     if (pinError) throw pinError;
 
